@@ -84,7 +84,8 @@ export function Notebook() {
   const scrollToPanelTop = () => {
     const panel = panelContainerRef.current;
     if (!panel || typeof window === 'undefined') return;
-    if (window.innerWidth >= 768) return;
+    // Below 640px, do not jump scroll on tab switch so the sticky tab row stays put
+    if (window.innerWidth < 640 || window.innerWidth >= 768) return;
     const stickyOffset = (mobileTabListRef.current?.offsetHeight ?? 56) + 12;
     const targetY = Math.max(0, panel.getBoundingClientRect().top + window.scrollY - stickyOffset);
     window.scrollTo({
@@ -174,7 +175,7 @@ export function Notebook() {
       const padV = Math.ceil(parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 4);
 
       let contentH = activePanel.offsetHeight;
-      if (activeTab === 'now' || activeTab === 'journey') {
+      if (window.innerWidth >= 640 && (activeTab === 'now' || activeTab === 'journey')) {
         contentH = Math.max(
           nowPanel?.offsetHeight ?? 0,
           journeyPanel?.offsetHeight ?? 0,
@@ -287,8 +288,8 @@ export function Notebook() {
                   aria-hidden={activeTab !== 'now'}
                   className={`col-start-1 row-start-1 min-w-0 ${
                     activeTab === 'now'
-                      ? 'visible opacity-100 pointer-events-auto'
-                      : 'invisible opacity-0 pointer-events-none select-none'
+                      ? 'block visible opacity-100 pointer-events-auto'
+                      : 'hidden sm:block sm:invisible sm:opacity-0 sm:pointer-events-none sm:select-none'
                   }`}
                 >
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-8 items-center min-w-0">
@@ -463,8 +464,8 @@ export function Notebook() {
                   aria-hidden={activeTab !== 'journey'}
                   className={`col-start-1 row-start-1 min-w-0 ${
                     activeTab === 'journey'
-                      ? 'visible opacity-100 pointer-events-auto'
-                      : 'invisible opacity-0 pointer-events-none select-none'
+                      ? 'block visible opacity-100 pointer-events-auto'
+                      : 'hidden sm:block sm:invisible sm:opacity-0 sm:pointer-events-none sm:select-none'
                   }`}
                 >
                   <div className="space-y-4 min-w-0">
@@ -568,7 +569,7 @@ export function Notebook() {
                   </div>
 
                   {/* Mobile & Tablet (<1024px): Vertical timeline */}
-                  <ol className="lg:hidden relative border-l-2 border-ink ml-3 pl-6 space-y-5 list-none m-0">
+                  <ol className="lg:hidden relative border-l-2 border-transparent sm:border-ink ml-3 pl-6 space-y-5 list-none m-0 max-[639px]:!mt-4">
                     {JOURNEY_ITEMS.map((item, idx) => (
                       <li
                         key={item.title}
@@ -584,9 +585,15 @@ export function Notebook() {
                         }}
                         className="relative min-w-0"
                       >
+                        {idx < JOURNEY_ITEMS.length - 1 && (
+                          <span
+                            aria-hidden="true"
+                            className="sm:hidden absolute -left-[27px] top-[13px] bottom-[-33px] w-0.5 bg-ink"
+                          />
+                        )}
                         <span
                           aria-hidden="true"
-                          className="absolute -left-[33px] top-1.5 w-3.5 h-3.5 rounded-full bg-lime border-2 border-ink"
+                          className="absolute -left-[33px] top-1.5 w-3.5 h-3.5 rounded-full bg-lime border-2 border-ink z-10"
                         />
                         <div className="font-body font-bold text-lg text-ink leading-snug">
                           {item.title}
@@ -605,8 +612,8 @@ export function Notebook() {
                   aria-hidden={activeTab !== 'learning'}
                   className={`col-start-1 row-start-1 min-w-0 ${
                     activeTab === 'learning'
-                      ? 'visible opacity-100 pointer-events-auto'
-                      : 'invisible opacity-0 pointer-events-none select-none'
+                      ? 'block visible opacity-100 pointer-events-auto'
+                      : 'hidden sm:block sm:invisible sm:opacity-0 sm:pointer-events-none sm:select-none'
                   }`}
                 >
                   <div className="space-y-5 min-w-0">
@@ -653,8 +660,8 @@ export function Notebook() {
                   aria-hidden={activeTab !== 'goals'}
                   className={`col-start-1 row-start-1 min-w-0 ${
                     activeTab === 'goals'
-                      ? 'visible opacity-100 pointer-events-auto'
-                      : 'invisible opacity-0 pointer-events-none select-none'
+                      ? 'block visible opacity-100 pointer-events-auto'
+                      : 'hidden sm:block sm:invisible sm:opacity-0 sm:pointer-events-none sm:select-none'
                   }`}
                 >
                   <div className="space-y-4 min-w-0">

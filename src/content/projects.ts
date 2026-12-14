@@ -24,6 +24,7 @@ export interface ArchitectureEdge {
 export interface ProjectArchitecture {
   nodes: ArchitectureNode[];
   edges: ArchitectureEdge[];
+  columnHeadings?: [string, string, string];
   routes?: string[];
   dataModel?: string[];
   improvements?: string[];
@@ -479,7 +480,7 @@ export const PROJECTS: Project[] = [
     year: '2026',
     color: '#2B4BFF',
     accentColor: '#C8F031',
-    peel: { ground: '#1B1B1F', accent: '#2B4BFF' },
+    peel: { ground: '#2B4BFF', accent: '#C8F031' },
     artefact: 'sticker',
     rotate: 1.7,
     simple: {
@@ -515,6 +516,33 @@ export const PROJECTS: Project[] = [
         provenance: 'real',
       },
     ],
+    architecture: {
+      nodes: [
+        { id: 'ui', label: 'React + TypeScript + Tailwind UI', layer: 'ui' },
+        { id: 'tracking', label: 'Analytics & Tracking', layer: 'api' },
+        { id: 'hosting', label: 'Vercel Hosting', layer: 'data' },
+      ],
+      edges: [
+        { from: 'ui', to: 'tracking', label: 'page events' },
+        { from: 'ui', to: 'hosting', label: 'static build' },
+      ],
+      columnHeadings: ['Sections', 'Built With', "What I'd improve"],
+      routes: [
+        'Hero ("Create. Learn. Grow.")',
+        'Services & development process',
+        'Projects & clients showcase',
+      ],
+      dataModel: [
+        'React.js, TypeScript & Vite',
+        'Tailwind CSS responsive UI',
+        'Analytics & tracking integrations',
+        'Deployed on Vercel',
+      ],
+      improvements: [
+        'Add interactive project preview filters on the work showcase',
+        'Refine analytics event tracking across client inquiry CTAs',
+      ],
+    },
     status: 'published',
   },
   {
@@ -525,7 +553,7 @@ export const PROJECTS: Project[] = [
     year: '2025',
     color: '#FF5A36',
     accentColor: '#FFC93C',
-    peel: { ground: '#FF5A36', accent: '#FFC93C' },
+    peel: { ground: '#C8F031', accent: '#1B1B1F' },
     artefact: 'tag',
     rotate: -1.4,
     simple: {
@@ -554,6 +582,32 @@ export const PROJECTS: Project[] = [
         provenance: 'real',
       },
     ],
+    architecture: {
+      nodes: [
+        { id: 'ui', label: 'React + Vite + Tailwind Storefront', layer: 'ui' },
+        { id: 'flow', label: 'Cart & Checkout Flow', layer: 'api' },
+        { id: 'hosting', label: 'Vercel Storefront', layer: 'data' },
+      ],
+      edges: [
+        { from: 'ui', to: 'flow', label: 'browse & cart' },
+        { from: 'ui', to: 'hosting', label: 'static build' },
+      ],
+      columnHeadings: ['Pages & Flows', 'Components & Stack', "What I'd improve"],
+      routes: [
+        'Storefront hero (NovaStore)',
+        'Product browsing catalog',
+        'Shopping cart & checkout flow',
+      ],
+      dataModel: [
+        'React.js + Vite frontend',
+        'Tailwind CSS layout & styling',
+        'Deployed on Vercel (Git & GitHub)',
+      ],
+      improvements: [
+        'Persist cart state reliably across reloads and checkout steps',
+        'Connect storefront catalog and orders to a backend API',
+      ],
+    },
     status: 'published',
   },
   {
@@ -614,6 +668,33 @@ export const PROJECTS: Project[] = [
         provenance: 'real',
       },
     ],
+    architecture: {
+      nodes: [
+        { id: 'ui', label: 'React + Tailwind Farmer UI', layer: 'ui' },
+        { id: 'api', label: 'FastAPI + Node.js + ML', layer: 'api' },
+        { id: 'db', label: 'MongoDB Data Store', layer: 'data' },
+      ],
+      edges: [
+        { from: 'ui', to: 'api', label: 'advisory / diagnosis' },
+        { from: 'api', to: 'db', label: 'MongoDB' },
+      ],
+      columnHeadings: ['Modules', 'Backend & ML', "What I'd improve"],
+      routes: [
+        'Crop diversification & yield advisory',
+        'Plant disease diagnosis & treatment',
+        'Weather tracking & farmer service tiles',
+      ],
+      dataModel: [
+        'React.js + Tailwind CSS + auth',
+        'Python FastAPI & Node.js APIs',
+        'ML diagnosis + external AI APIs',
+        'MongoDB (hosted on Render)',
+      ],
+      improvements: [
+        'Cache weather and crop advisory responses for low-connectivity areas',
+        'Evaluate disease diagnosis accuracy across varied leaf lighting',
+      ],
+    },
     status: 'published',
   },
   {
@@ -685,6 +766,22 @@ export const PROJECTS: Project[] = [
         { from: 'ui', to: 'api', label: 'REST + JWT' },
         { from: 'api', to: 'db', label: 'MongoDB / Redis' },
         { from: 'api', to: 'ui', label: 'Socket.io events' },
+      ],
+      columnHeadings: ['Modules & Access', 'Backend & Data', "What I'd improve"],
+      routes: [
+        'Employees & departments module',
+        'Projects, tasks & workflows module',
+        'RBAC across organisational roles',
+      ],
+      dataModel: [
+        'Node.js + Express REST + MongoDB',
+        'JWT refresh-token rotation',
+        'Redis-backed session store',
+        'Socket.io real-time notifications',
+      ],
+      improvements: [
+        'Add audit logging for role and permission changes across modules',
+        'Add reconnection replay for missed Socket.io notifications',
       ],
     },
     status: 'published',

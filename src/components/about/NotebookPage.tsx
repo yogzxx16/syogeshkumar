@@ -33,7 +33,7 @@ export function NotebookPage({
             ? 'transform 300ms var(--ease-out), opacity 300ms var(--ease-out), height 180ms var(--ease-out)'
             : 'transform 600ms var(--ease-out), opacity 400ms var(--ease-out), height 180ms var(--ease-out)',
       }}
-      className="relative bg-paper-2 border-2 border-ink rounded-[var(--radius-paper)] shadow-[6px_6px_0_var(--ink)] overflow-hidden min-w-0"
+      className="notebook-page-card relative bg-paper-2 border-2 border-ink rounded-[var(--radius-paper)] shadow-[6px_6px_0_var(--ink)] overflow-hidden min-w-0"
     >
       {/* Ruled notebook lines */}
       <div

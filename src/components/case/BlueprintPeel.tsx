@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ProjectArchitecture } from '@/content/projects';
 import { resolvePeelPalette } from '@/lib/contrast';
 import { gsap } from '@/lib/gsap';
@@ -29,9 +29,13 @@ export function BlueprintPeel({ architecture, peel, children }: BlueprintPeelPro
   const [isOpen, setIsOpen] = useState(false);
   const [peelProgress, setPeelProgress] = useState(0);
   const coverLayerRef = useRef<HTMLDivElement | null>(null);
+  const peelBtnRef = useRef<HTMLButtonElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const animRef = useRef({ progress: 0 });
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   const didDrag = useRef(false);
+
+  const headings = architecture.columnHeadings ?? ['Routes', 'Data Model', "What I'd Improve"];
 
   const palette = useMemo(
     () => resolvePeelPalette(peel.ground, peel.accent),
@@ -59,7 +63,7 @@ export function BlueprintPeel({ architecture, peel, children }: BlueprintPeelPro
   );
 
   const animateTo = useCallback(
-    (open: boolean) => {
+    (open: boolean, returnFocus = false) => {
       setIsOpen(open);
       gsap.killTweensOf(animRef.current);
       gsap.to(animRef.current, {
@@ -68,9 +72,27 @@ export function BlueprintPeel({ architecture, peel, children }: BlueprintPeelPro
         ease: 'power2.inOut',
         onUpdate: () => applyProgress(animRef.current.progress),
       });
+      if (open) {
+        window.requestAnimationFrame(() => closeBtnRef.current?.focus());
+      } else if (returnFocus) {
+        window.requestAnimationFrame(() => peelBtnRef.current?.focus());
+      }
     },
     [applyProgress, reducedMotion],
   );
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        animateTo(false, true);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => document.removeEventListener('keydown', onKeyDown, true);
+  }, [animateTo, isOpen]);
 
   const handleFlapPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.pointerType === 'touch') return;
@@ -124,8 +146,9 @@ export function BlueprintPeel({ architecture, peel, children }: BlueprintPeelPro
           </span>
           {isOpen && (
             <button
+              ref={closeBtnRef}
               type="button"
-              onClick={() => animateTo(false)}
+              onClick={() => animateTo(false, true)}
               className="min-h-[48px] px-3.5 py-1.5 rounded-full bg-paper text-ink border-2 border-ink font-bold text-xs cursor-pointer shadow-[3px_3px_0_var(--ink)]"
             >
               Close blueprint
@@ -140,7 +163,7 @@ export function BlueprintPeel({ architecture, peel, children }: BlueprintPeelPro
                 style={{ color: palette.headingColor }}
                 className="font-bold uppercase tracking-wider text-xs mb-2 mt-0"
               >
-                Routes
+                {headings[0]}
               </h3>
               <ul className="space-y-1.5 pl-4 m-0">
                 {architecture.routes.map((r) => (
@@ -156,7 +179,7 @@ export function BlueprintPeel({ architecture, peel, children }: BlueprintPeelPro
                 style={{ color: palette.headingColor }}
                 className="font-bold uppercase tracking-wider text-xs mb-2 mt-0"
               >
-                Data Model
+                {headings[1]}
               </h3>
               <ul className="space-y-1.5 pl-4 m-0">
                 {architecture.dataModel.map((m) => (
@@ -172,7 +195,7 @@ export function BlueprintPeel({ architecture, peel, children }: BlueprintPeelPro
                 style={{ color: palette.headingColor }}
                 className="font-bold uppercase tracking-wider text-xs mb-2 mt-0"
               >
-                What I&apos;d Improve
+                {headings[2]}
               </h3>
               <ul className="space-y-1.5 pl-4 m-0">
                 {architecture.improvements.map((imp) => (
@@ -193,6 +216,7 @@ export function BlueprintPeel({ architecture, peel, children }: BlueprintPeelPro
 
         {/* Top-right curled flap & accessible toggle button */}
         <button
+          ref={peelBtnRef}
           type="button"
           aria-expanded={isOpen}
           aria-label="Peel to show blueprint"

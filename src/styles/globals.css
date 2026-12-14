@@ -176,6 +176,15 @@ section[id] {
   animation: peg-swing-once 600ms var(--ease-snap) 1;
 }
 
+@media (max-width: 639px) {
+  .notebook-page-card {
+    transition:
+      transform 300ms var(--ease-out),
+      opacity 300ms var(--ease-out),
+      height 250ms ease !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .label-tape-track {
     animation: none;
@@ -184,8 +193,10 @@ section[id] {
     display: none;
   }
   .tear-bob,
-  .peg-swing-once {
+  .peg-swing-once,
+  .notebook-page-card {
     animation: none;
+    transition: none !important;
   }
 }
 

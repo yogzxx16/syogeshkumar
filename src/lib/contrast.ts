@@ -78,8 +78,9 @@ export function pickReadableText(bgHex: string): {
  * contrast-verified text, grid-line, tag, and heading colours.
  */
 export function resolvePeelPalette(baseGround: string, accent: string) {
-  let mixWeight = 0.2;
-  let ground = mixHex(baseGround, INK_HEX, mixWeight);
+  const isBrightLime = baseGround.trim().toUpperCase() === '#C8F031';
+  let mixWeight = isBrightLime ? 0 : 0.2;
+  let ground = isBrightLime ? baseGround : mixHex(baseGround, INK_HEX, mixWeight);
   let picked = pickReadableText(ground);
 
   while (picked.ratio < 4.5 && mixWeight < 0.95) {

@@ -110,7 +110,7 @@ export function PostcardForm() {
       </div>
 
       <p className="text-base text-ink/85 mt-0 mb-5">
-        Always happy to chat about web builds, internships, or new ideas.
+        Got an idea or opportunity? Hit me up. Let&apos;s make it happen.
       </p>
 
       {/* Honeypot */}
