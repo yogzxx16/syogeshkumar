@@ -1,0 +1,50 @@
+@keyframes ecg-pulse {
+  0% {
+    stroke-dashoffset: 240;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ecg-line-anim {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 0;
+  animation: ecg-pulse 2.4s linear infinite;
+}
+
+.ecg-paused .ecg-line-anim {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecg-line-anim {
+    animation: none;
+  }
+}
+
+/* Corner curl on artefact hover / lift */
+.artefact-curl {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 0 0;
+  border-color: transparent var(--mat) transparent transparent;
+  transition: border-width 220ms var(--ease-out);
+  pointer-events: none;
+  z-index: 20;
+}
+
+.artefact-card:hover .artefact-curl,
+.artefact-card[data-lifted='true'] .artefact-curl {
+  border-width: 0 22px 22px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artefact-curl {
+    border-width: 0 18px 18px 0;
+  }
+}

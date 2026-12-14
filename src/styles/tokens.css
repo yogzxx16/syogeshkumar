@@ -1,0 +1,61 @@
+:root {
+  /* Core palette */
+  --paper: #f4f0e6;
+  --paper-2: #eae4d4;
+  --ink: #1b1b1f;
+  --cobalt: #2b4bff;
+  --coral: #ff5a36;
+  --lime: #c8f031;
+  --sticky: #ffc93c;
+  --pink: #ff1493;
+  --mat: #0f5c4b;
+  --grid: rgba(43, 75, 255, 0.12);
+  --mat-grid: rgba(255, 255, 255, 0.1);
+
+  /* Typography */
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Fallback', system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Inter Fallback', system-ui, -apple-system, sans-serif;
+  --font-accent: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-hand: 'Caveat', cursive;
+
+  /* Shape & Depth */
+  --radius-paper: 4px;
+  --radius-pill: 999px;
+  --shadow-sticker: 4px 4px 0 var(--ink);
+  --shadow-sticker-hover: 6px 6px 0 var(--ink);
+  --shadow-lifted: 0 14px 30px -12px rgba(27, 27, 31, 0.35);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-press: 150ms;
+  --dur-hover: 300ms;
+  --dur-expand: 500ms;
+  --dur-tear: 900ms;
+
+  /* Layout */
+  --nav-height: 64px;
+  --bottom-bar-height: 64px;
+}
+
+@theme {
+  --color-paper: #f4f0e6;
+  --color-paper-2: #eae4d4;
+  --color-ink: #1b1b1f;
+  --color-cobalt: #2b4bff;
+  --color-coral: #ff5a36;
+  --color-lime: #c8f031;
+  --color-sticky: #ffc93c;
+  --color-pink: #ff1493;
+  --color-mat: #0f5c4b;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-accent: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --font-hand: 'Caveat', cursive;
+
+  --radius-paper: 4px;
+  --radius-pill: 999px;
+}

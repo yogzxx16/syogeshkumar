@@ -1,0 +1,88 @@
+/* Graph paper surface with cached inline SVG noise overlay */
+.graph-paper {
+  position: relative;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: top left;
+}
+
+.graph-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  z-index: 0;
+}
+
+/* Cutting mat surface with white 10% grid and ruler ticks */
+.cutting-mat {
+  position: relative;
+  background-color: var(--mat);
+  background-image:
+    linear-gradient(var(--mat-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-grid) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+  background-size:
+    24px 24px,
+    24px 24px,
+    120px 120px,
+    120px 120px;
+  color: var(--paper);
+}
+
+.cutting-mat-rulers::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(244, 240, 230, 0.45) 0 1px,
+    transparent 1px 12px
+  );
+  border-bottom: 1px solid rgba(244, 240, 230, 0.25);
+  z-index: 1;
+}
+
+.cutting-mat-rulers::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(244, 240, 230, 0.45) 0 1px,
+    transparent 1px 12px
+  );
+  border-right: 1px solid rgba(244, 240, 230, 0.25);
+  z-index: 1;
+}
+
+/* Static dot pattern fallback for reduced-motion / low-tier devices */
+.dot-matrix-static {
+  background-image: radial-gradient(
+    circle,
+    rgba(43, 75, 255, 0.28) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 16px 16px;
+}
+
+@media (min-width: 1024px) {
+  .dot-matrix-static {
+    background-size: 12px 12px;
+  }
+}
