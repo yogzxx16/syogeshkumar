@@ -28,11 +28,7 @@ function seoHtmlPlugin(): Plugin {
     configResolved(config) {
       const env = loadEnv(config.mode, process.cwd(), '');
       const tags: string[] = [];
-      const google = env.VITE_GOOGLE_SITE_VERIFICATION?.trim();
       const bing = env.VITE_BING_SITE_VERIFICATION?.trim();
-      if (google) {
-        tags.push(`<meta name="google-site-verification" content="${escapeHtmlAttr(google)}" />`);
-      }
       if (bing) {
         tags.push(`<meta name="msvalidate.01" content="${escapeHtmlAttr(bing)}" />`);
       }

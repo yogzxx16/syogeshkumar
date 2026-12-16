@@ -14,9 +14,9 @@ npm run dev
 1. **Import Project**: Connect this repository in the Vercel Dashboard.
 2. **Vercel Project Settings**:
    - **Framework Preset**: `Vite`
-   - **Build Command**: `npm run build` (runs `generate-assets.mjs` → `tsc -b` → `vite build` → `prerender.mjs`)
+   - **Build Command**: `npm run build` (runs `generate-assets.mjs` → `tsc -b` → `vite build` → `prerender.mjs` from committed snapshots in `scripts/snapshots/`)
    - **Output Directory**: `dist`
-   - **Install Command**: `npm install`
+   - **Install Command**: `npm ci`
    - `vercel.json` automatically configures SPA/pre-rendered rewrites for `/work/:slug`, immutable caching on `/assets/*`, and security headers.
 3. **Resend Contact Setup & Environment Variables**:
    - Create a **new** API key in Resend (`RESEND_API_KEY`).
@@ -29,9 +29,9 @@ npm run dev
 
 1. Add a project object in `src/content/projects.ts` (set `status: 'published'` when ready for production, or `status: 'verify'` to hide it in production builds).
 2. Drop screenshots or demo videos into `public/projects/<slug>/` and reference them in the project's `media` array.
-3. Add SEO overrides (`title` <= 60 chars, `description` 120–155 chars) in `src/content/seo.ts`, and run `npm run generate:og` to generate `public/og/<slug>.png`.
+3. Add SEO overrides (`title` <= 60 chars, `description` 120–155 chars) in `src/content/seo.ts`.
 4. Add a per-project rewrite in `vercel.json` (`{ "source": "/work/<slug>", "destination": "/work/<slug>/index.html" }`).
-5. Run `npm run build` — `scripts/generate-assets.mjs` updates `public/sitemap.xml` and `scripts/prerender.mjs` pre-renders `/work/<slug>` automatically from published entries in `src/content/projects.ts`.
+5. Run `npm run prepare:static` locally (updates `public/og/<slug>.png`, `public/sitemap.xml`, and `scripts/snapshots/`) and commit the generated outputs before deploying so `npm run build` on Vercel needs no Chromium binary.
 
 ## Replacing Resume & Profile Photo
 

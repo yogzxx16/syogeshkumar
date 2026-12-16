@@ -1,13 +1,18 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {
+import { loadTsModule } from './load-ts.mjs';
+
+const {
   HTML_LANG,
   SITE_NAME,
   SITE_URL,
   buildCanonicalUrl,
-} from '../src/content/seo.ts';
-import { PROJECTS, getVisibleProjects } from '../src/content/projects.ts';
-import { SKILLS } from '../src/content/skills.ts';
+} = loadTsModule('src/content/seo.ts');
+const { PROJECTS, getVisibleProjects } = loadTsModule('src/content/projects.ts');
+const { SKILLS } = loadTsModule('src/content/skills.ts');
+
+const GOOGLE_SITE_VERIFICATION_TAG =
+  '<meta name="google-site-verification" content="fcchym-ZBoyuE87ctqSYlQWXxvk5tBur3Ums8TNwgMA" />';
 
 const DIST_DIR = path.resolve('dist');
 const errors = [];
@@ -286,6 +291,13 @@ async function main() {
         } catch {
           fail(`${rel}: OG image file missing in dist/: ${ogRel}`);
         }
+      }
+
+      const gscCount = (
+        html.match(/<meta\b[^>]*name=["']google-site-verification["'][^>]*>/gi) || []
+      ).length;
+      if (gscCount !== 1 || !html.includes(GOOGLE_SITE_VERIFICATION_TAG)) {
+        fail(`${rel}: expected exact google-site-verification tag once, found ${gscCount}`);
       }
 
       const ldCount = validateJsonLdBlocks(html, rel, isProject, hiddenSkillSet);

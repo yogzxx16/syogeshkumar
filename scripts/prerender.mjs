@@ -1,33 +1,21 @@
+import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
-import http from 'node:http';
 import path from 'node:path';
-import { launchChromium } from './browser.mjs';
-import {
+import { loadTsModule } from './load-ts.mjs';
+import { computeSnapshotSourceHash } from './snapshot-hash.mjs';
+
+const {
   DEFAULT_LOCALE,
   SITE_NAME,
   buildProjectJsonLd,
   getProjectSeo,
-} from '../src/content/seo.ts';
-import { getVisibleProjects } from '../src/content/projects.ts';
+} = loadTsModule('src/content/seo.ts');
+const { getVisibleProjects } = loadTsModule('src/content/projects.ts');
 
 const DIST_DIR = path.resolve('dist');
 const ASSETS_DIR = path.join(DIST_DIR, 'assets');
-
-const MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.woff2': 'font/woff2',
-  '.json': 'application/json; charset=utf-8',
-  '.webmanifest': 'application/manifest+json; charset=utf-8',
-  '.pdf': 'application/pdf',
-  '.vcf': 'text/vcard; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.xml': 'application/xml; charset=utf-8',
-};
+const SNAPSHOT_DIR = path.resolve('scripts/snapshots');
+const WORK_SNAPSHOT_DIR = path.join(SNAPSHOT_DIR, 'work');
 
 function escapeHtml(str) {
   return String(str)
@@ -54,45 +42,6 @@ async function findFontPreloads(includeHeroPortrait) {
     );
   }
   return tags.join('\n    ');
-}
-
-async function startStaticServer(rootDir) {
-  const server = http.createServer(async (req, res) => {
-    const reqPath = (req.url || '/').split('?')[0];
-    const clean = decodeURIComponent(reqPath);
-    const hasExtension = path.extname(clean) !== '';
-
-    let filePath = path.join(rootDir, clean === '/' ? 'index.html' : clean);
-    try {
-      const stat = await fs.stat(filePath);
-      if (stat.isDirectory()) {
-        filePath = path.join(filePath, 'index.html');
-      }
-    } catch {
-      if (!hasExtension) {
-        filePath = path.join(rootDir, 'index.html');
-      } else {
-        res.statusCode = 404;
-        res.end('Not found');
-        return;
-      }
-    }
-
-    try {
-      const data = await fs.readFile(filePath);
-      const ext = path.extname(filePath).toLowerCase();
-      res.setHeader('Content-Type', MIME_TYPES[ext] || 'application/octet-stream');
-      res.end(data);
-    } catch {
-      res.statusCode = 404;
-      res.end('Not found');
-    }
-  });
-
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const addr = server.address();
-  const url = `http://127.0.0.1:${addr.port}`;
-  return { server, url };
 }
 
 function replaceProjectHeadTags(baseHtml, project) {
@@ -162,80 +111,90 @@ function replaceProjectHeadTags(baseHtml, project) {
     );
 }
 
+async function assertSnapshotsFresh(projects) {
+  const manifestPath = path.join(SNAPSHOT_DIR, 'manifest.json');
+  if (!fsSync.existsSync(manifestPath)) {
+    throw new Error(
+      'Missing scripts/snapshots/manifest.json. Run "npm run prepare:static" locally and commit scripts/snapshots/ and public/og/.',
+    );
+  }
+
+  const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  const currentHash = await computeSnapshotSourceHash(process.cwd());
+  if (manifest.sourceHash !== currentHash) {
+    throw new Error(
+      `Stale prerender snapshots detected (expected ${currentHash.slice(0, 12)}, got ${String(manifest.sourceHash).slice(0, 12)}). Run "npm run prepare:static" locally and commit the updated outputs.`,
+    );
+  }
+
+  const homeSnapPath = path.join(SNAPSHOT_DIR, 'home.html');
+  if (!fsSync.existsSync(homeSnapPath)) {
+    throw new Error('Missing scripts/snapshots/home.html. Run "npm run prepare:static".');
+  }
+
+  if (!fsSync.existsSync(path.join(DIST_DIR, 'og.png'))) {
+    throw new Error('Missing dist/og.png. Run "npm run prepare:static" locally and commit public/og.png.');
+  }
+
+  for (const project of projects) {
+    const snapPath = path.join(WORK_SNAPSHOT_DIR, `${project.slug}.html`);
+    if (!fsSync.existsSync(snapPath)) {
+      throw new Error(
+        `Missing snapshot for /work/${project.slug} (${snapPath}). Run "npm run prepare:static" locally and commit scripts/snapshots/.`,
+      );
+    }
+    const ogPath = path.join(DIST_DIR, 'og', `${project.slug}.png`);
+    if (!fsSync.existsSync(ogPath)) {
+      throw new Error(
+        `Missing OG image dist/og/${project.slug}.png. Run "npm run prepare:static" locally and commit public/og/${project.slug}.png.`,
+      );
+    }
+  }
+}
+
 async function main() {
+  const projects = getVisibleProjects(false);
+  await assertSnapshotsFresh(projects);
+
   const rawIndexHtml = await fs.readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
   const homePreloads = await findFontPreloads(true);
   const projectPreloads = await findFontPreloads(false);
-  const projects = getVisibleProjects(false);
 
-  const { server, url: baseUrl } = await startStaticServer(DIST_DIR);
-  const browser = await launchChromium();
+  // 1. Assemble Home /
+  const homeRootHtml = await fs.readFile(path.join(SNAPSHOT_DIR, 'home.html'), 'utf8');
+  const homeWithPreloads = homePreloads
+    ? rawIndexHtml.replace('</head>', `    ${homePreloads}\n  </head>`)
+    : rawIndexHtml;
+  const finalHomeHtml = homeWithPreloads.replace(
+    '<div id="root"></div>',
+    `<div id="root">${homeRootHtml}</div>`,
+  );
+  await fs.writeFile(path.join(DIST_DIR, 'index.html'), finalHomeHtml, 'utf8');
 
-  try {
-    const context = await browser.newContext({
-      viewport: { width: 1440, height: 900 },
-      deviceScaleFactor: 1,
-    });
-    const page = await context.newPage();
+  // 2. Assemble every published /work/:slug
+  const projectBase = projectPreloads
+    ? rawIndexHtml.replace('</head>', `    ${projectPreloads}\n  </head>`)
+    : rawIndexHtml;
 
-    // 1. Snapshot Home /
-    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('#work a[data-slug]');
-    await page.waitForSelector('#about');
-    await page.waitForSelector('#skills');
-    await page.waitForSelector('#experience');
-    await page.waitForSelector('#contact');
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(250);
-
-    const homeRootHtml = await page.evaluate(() => {
-      const root = document.getElementById('root');
-      return root ? root.innerHTML : '';
-    });
-
-    const homeWithPreloads = homePreloads
-      ? rawIndexHtml.replace('</head>', `    ${homePreloads}\n  </head>`)
-      : rawIndexHtml;
-    const finalHomeHtml = homeWithPreloads.replace(
-      '<div id="root"></div>',
-      `<div id="root">${homeRootHtml}</div>`,
+  for (const project of projects) {
+    const projectRootHtml = await fs.readFile(
+      path.join(WORK_SNAPSHOT_DIR, `${project.slug}.html`),
+      'utf8',
     );
-    await fs.writeFile(path.join(DIST_DIR, 'index.html'), finalHomeHtml, 'utf8');
+    const withMeta = replaceProjectHeadTags(projectBase, project);
+    const finalProjectHtml = withMeta.replace(
+      '<div id="root"></div>',
+      `<div id="root">${projectRootHtml}</div>`,
+    );
 
-    // 2. Snapshot every published /work/:slug page
-    const projectBase = projectPreloads
-      ? rawIndexHtml.replace('</head>', `    ${projectPreloads}\n  </head>`)
-      : rawIndexHtml;
-
-    for (const project of projects) {
-      await page.goto(`${baseUrl}/work/${project.slug}`, { waitUntil: 'networkidle' });
-      await page.waitForSelector('article h1');
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(150);
-
-      const projectRootHtml = await page.evaluate(() => {
-        const root = document.getElementById('root');
-        return root ? root.innerHTML : '';
-      });
-
-      const withMeta = replaceProjectHeadTags(projectBase, project);
-      const finalProjectHtml = withMeta.replace(
-        '<div id="root"></div>',
-        `<div id="root">${projectRootHtml}</div>`,
-      );
-
-      const outDir = path.join(DIST_DIR, 'work', project.slug);
-      await fs.mkdir(outDir, { recursive: true });
-      await fs.writeFile(path.join(outDir, 'index.html'), finalProjectHtml, 'utf8');
-    }
-
-    await context.close();
-  } finally {
-    await browser.close();
-    server.close();
+    const outDir = path.join(DIST_DIR, 'work', project.slug);
+    await fs.mkdir(outDir, { recursive: true });
+    await fs.writeFile(path.join(outDir, 'index.html'), finalProjectHtml, 'utf8');
   }
 
-  console.log(`Pre-rendered full DOM for / and ${projects.length} /work/:slug routes`);
+  console.log(
+    `Pre-rendered / and ${projects.length} /work/:slug routes from committed snapshots (no browser used)`,
+  );
 
   // Verify no Resend API key or secret leaked into dist/
   async function scanDir(dir) {

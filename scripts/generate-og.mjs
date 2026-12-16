@@ -1,9 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { launchChromium } from './browser.mjs';
-import { SITE_NAME, SITE_URL } from '../src/content/seo.ts';
-import { getVisibleProjects } from '../src/content/projects.ts';
-import { pickReadableText } from '../src/lib/contrast.ts';
+import { loadTsModule } from './load-ts.mjs';
+
+const { SITE_NAME, SITE_URL } = loadTsModule('src/content/seo.ts');
+const { getVisibleProjects } = loadTsModule('src/content/projects.ts');
+const { pickReadableText } = loadTsModule('src/lib/contrast.ts');
 
 const PUBLIC_DIR = path.resolve('public');
 const OG_DIR = path.join(PUBLIC_DIR, 'og');

@@ -1,19 +1,25 @@
 import QRCode from 'qrcode';
 import { execFileSync } from 'node:child_process';
+import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {
+import { loadTsModule } from './load-ts.mjs';
+
+const {
   ALUMNI_ORG,
   SITE_NAME,
   SITE_URL,
   SOCIAL_PROFILES,
   buildCanonicalUrl,
-} from '../src/content/seo.ts';
-import { getVisibleProjects } from '../src/content/projects.ts';
+} = loadTsModule('src/content/seo.ts');
+const { getVisibleProjects } = loadTsModule('src/content/projects.ts');
 
 const PUBLIC_DIR = path.resolve('public');
 
 function getGitLastMod(filePath, fallbackIso) {
+  if (!fsSync.existsSync(path.resolve('.git'))) {
+    return fallbackIso;
+  }
   try {
     const out = execFileSync('git', ['log', '-1', '--format=%cI', filePath], {
       encoding: 'utf8',
@@ -21,7 +27,7 @@ function getGitLastMod(filePath, fallbackIso) {
     }).trim();
     if (out) return out;
   } catch {
-    // Fall back to build timestamp when git metadata is unavailable
+    // Fall back to build timestamp when git is missing or shallow
   }
   return fallbackIso;
 }
