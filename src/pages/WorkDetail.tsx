@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getProjectBySlug, getVisibleProjects } from '@/content/projects';
-import { CANONICAL_URL } from '@/content/site';
+import { getHomeSeo, getProjectSeo } from '@/content/seo';
 import { PageShell } from '@/components/layout/PageShell';
 import { CaseStudy } from '@/components/case/CaseStudy';
 import { NotFound } from './NotFound';
@@ -11,10 +11,6 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 interface WorkDetailProps {
   isOverlay?: boolean;
 }
-
-const DEFAULT_TITLE = 'Yogeshkumar S — Software Developer & Creative Web Builder';
-const DEFAULT_DESC =
-  'Portfolio of Yogeshkumar S — Software Developer & B.Tech IT student in Chennai building full-stack web apps, APIs, and AI tools on The Build Desk.';
 
 export function WorkDetail({ isOverlay = false }: WorkDetailProps) {
   const { slug = '' } = useParams<{ slug: string }>();
@@ -67,19 +63,35 @@ export function WorkDetail({ isOverlay = false }: WorkDetailProps) {
     }
   }, [navigate, reducedMotion, restoreFocusToArtefact]);
 
-  // Per-project document title, description & canonical link
+  // Per-project document title, description, canonical & Open Graph tags
   useEffect(() => {
     if (!project) return;
-    document.title = `${project.title} — Yogeshkumar S`;
-    const descEl = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const canonEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (descEl) descEl.content = project.tagline;
-    if (canonEl) canonEl.href = `${CANONICAL_URL}work/${project.slug}`;
-    return () => {
-      document.title = DEFAULT_TITLE;
-      if (descEl) descEl.content = DEFAULT_DESC;
-      if (canonEl) canonEl.href = CANONICAL_URL;
+    const projectSeo = getProjectSeo(project);
+    const homeSeo = getHomeSeo();
+
+    const setMeta = (selector: string, content: string) => {
+      const el = document.querySelector<HTMLMetaElement>(selector);
+      if (el) el.content = content;
     };
+
+    const applySeo = (seo: ReturnType<typeof getHomeSeo>) => {
+      document.title = seo.title;
+      setMeta('meta[name="description"]', seo.description);
+      const canonEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (canonEl) canonEl.href = seo.canonicalUrl;
+      setMeta('meta[property="og:title"]', seo.title);
+      setMeta('meta[property="og:description"]', seo.description);
+      setMeta('meta[property="og:url"]', seo.canonicalUrl);
+      setMeta('meta[property="og:image"]', seo.ogImageUrl);
+      setMeta('meta[property="og:image:alt"]', seo.ogImageAlt);
+      setMeta('meta[name="twitter:title"]', seo.title);
+      setMeta('meta[name="twitter:description"]', seo.description);
+      setMeta('meta[name="twitter:image"]', seo.ogImageUrl);
+      setMeta('meta[name="twitter:image:alt"]', seo.ogImageAlt);
+    };
+
+    applySeo(projectSeo);
+    return () => applySeo(homeSeo);
   }, [project]);
 
   // Overlay entrance animation, focus trap & Esc key

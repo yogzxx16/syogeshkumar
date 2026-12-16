@@ -1,15 +1,44 @@
 {
+  "cleanUrls": true,
   "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.syogeshkumar.vercel.app" }],
+      "destination": "https://syogeshkumar.vercel.app/$1",
+      "statusCode": 301
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "statusCode": 301
+    },
     {
       "source": "/work/cineverse",
       "destination": "/work/ciniverse",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/work/cineverse/",
+      "destination": "/work/ciniverse",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "statusCode": 301
     }
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/work/:slug", "destination": "/work/:slug/index.html" },
-    { "source": "/((?!assets/|api/|.*\\..*).*)", "destination": "/index.html" }
+    { "source": "/work/skillswap", "destination": "/work/skillswap/index.html" },
+    { "source": "/work/pulse-link", "destination": "/work/pulse-link/index.html" },
+    { "source": "/work/outreachiq", "destination": "/work/outreachiq/index.html" },
+    { "source": "/work/medreminder", "destination": "/work/medreminder/index.html" },
+    { "source": "/work/ciniverse", "destination": "/work/ciniverse/index.html" },
+    { "source": "/work/createon-software", "destination": "/work/createon-software/index.html" },
+    { "source": "/work/ecommerce-app", "destination": "/work/ecommerce-app/index.html" },
+    { "source": "/work/krishimitra-os", "destination": "/work/krishimitra-os/index.html" },
+    { "source": "/work/minutos-erp", "destination": "/work/minutos-erp/index.html" }
   ],
   "headers": [
     {
@@ -26,11 +55,69 @@
       ]
     },
     {
+      "source": "/Yogeshkumar_S_Resume.pdf",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/pdf"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\"Yogeshkumar_S_Resume.pdf\""
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/og/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/og.png",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/work/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(.*).html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
         }
       ]
     },

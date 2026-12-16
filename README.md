@@ -29,16 +29,21 @@ npm run dev
 
 1. Add a project object in `src/content/projects.ts` (set `status: 'published'` when ready for production, or `status: 'verify'` to hide it in production builds).
 2. Drop screenshots or demo videos into `public/projects/<slug>/` and reference them in the project's `media` array.
-3. Add the project's slug to `PUBLISHED_SLUGS` in `scripts/generate-assets.mjs` and `PROJECTS` in `scripts/prerender.mjs` so `sitemap.xml` and static pre-rendered HTML include it.
+3. Add SEO overrides (`title` <= 60 chars, `description` 120–155 chars) in `src/content/seo.ts`, and run `npm run generate:og` to generate `public/og/<slug>.png`.
+4. Add a per-project rewrite in `vercel.json` (`{ "source": "/work/<slug>", "destination": "/work/<slug>/index.html" }`).
+5. Run `npm run build` — `scripts/generate-assets.mjs` updates `public/sitemap.xml` and `scripts/prerender.mjs` pre-renders `/work/<slug>` automatically from published entries in `src/content/projects.ts`.
 
 ## Replacing Resume & Profile Photo
 
 - **Resume PDF**: Place `Yogeshkumar_S_Resume.pdf` at `public/Yogeshkumar_S_Resume.pdf`. While missing, Resume buttons are automatically hidden.
 - **Profile Photo**: Place `yogesh.webp` at `public/images/yogesh.webp`. While missing, the Polaroid renders the `YS` initials sticker.
 
-## How the NFC / QR URL Works
+## How the NFC / QR URL & SEO Config Work
 
-The NFC card and the build-time generated `public/qr.svg` both point to the single canonical URL defined in `src/content/site.ts` (`CANONICAL_URL`, without query parameters). If the domain changes, update `CANONICAL_URL` in `src/content/site.ts`, `scripts/generate-assets.mjs`, `scripts/prerender.mjs`, and `index.html`, then run `npm run build` to regenerate `public/qr.svg`, `public/sitemap.xml`, and `public/robots.txt`.
+The canonical URL (`SITE_URL` in `src/content/seo.ts`), NFC/vCard links, Open Graph images, JSON-LD structured data, and build-time generated `public/qr.svg`, `public/sitemap.xml`, and `public/robots.txt` all derive from `src/content/seo.ts`.
+- Run `npm run generate:og` to regenerate `public/og.png`, per-project `public/og/<slug>.png` cards, and PNG favicons/icons.
+- Run `npm run check:seo` after building to validate JSON-LD, meta tags, canonicals, heading hierarchy, sitemap, and `vercel.json` rules.
+- **Old domain redirect note**: `vercel.json` redirects `www.syogeshkumar.vercel.app` (301) to `https://syogeshkumar.vercel.app`. Old domains belonging to separate Vercel projects (such as `syogeshkumar-portfolio.vercel.app`) are not routed here and must carry their own 301 redirect in those projects to `https://syogeshkumar.vercel.app`.
 
 ## Verification Commands
 
@@ -46,4 +51,5 @@ The NFC card and the build-time generated `public/qr.svg` both point to the sing
 npm run typecheck
 npm run lint
 npm run build
+npm run check:seo
 ```

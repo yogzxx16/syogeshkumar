@@ -7,6 +7,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 interface BlueprintPeelProps {
   architecture: ProjectArchitecture;
   peel: { ground: string; accent: string };
+  headingLevel?: 'h2' | 'h3';
   children: React.ReactNode;
 }
 
@@ -24,7 +25,13 @@ function buildCoverClip(progress: number): string {
   return `polygon(0% 0%, ${cutX.toFixed(1)}% 0%, 100% ${cutY.toFixed(1)}%, 100% 100%, 0% 100%)`;
 }
 
-export function BlueprintPeel({ architecture, peel, children }: BlueprintPeelProps) {
+export function BlueprintPeel({
+  architecture,
+  peel,
+  headingLevel = 'h2',
+  children,
+}: BlueprintPeelProps) {
+  const HeadingTag = headingLevel;
   const reducedMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [peelProgress, setPeelProgress] = useState(0);
@@ -159,12 +166,12 @@ export function BlueprintPeel({ architecture, peel, children }: BlueprintPeelPro
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {architecture.routes && architecture.routes.length > 0 && (
             <div>
-              <h3
+              <HeadingTag
                 style={{ color: palette.headingColor }}
                 className="font-bold uppercase tracking-wider text-xs mb-2 mt-0"
               >
                 {headings[0]}
-              </h3>
+              </HeadingTag>
               <ul className="space-y-1.5 pl-4 m-0">
                 {architecture.routes.map((r) => (
                   <li key={r}>{r}</li>
@@ -175,12 +182,12 @@ export function BlueprintPeel({ architecture, peel, children }: BlueprintPeelPro
 
           {architecture.dataModel && architecture.dataModel.length > 0 && (
             <div>
-              <h3
+              <HeadingTag
                 style={{ color: palette.headingColor }}
                 className="font-bold uppercase tracking-wider text-xs mb-2 mt-0"
               >
                 {headings[1]}
-              </h3>
+              </HeadingTag>
               <ul className="space-y-1.5 pl-4 m-0">
                 {architecture.dataModel.map((m) => (
                   <li key={m}>{m}</li>
@@ -191,12 +198,12 @@ export function BlueprintPeel({ architecture, peel, children }: BlueprintPeelPro
 
           {architecture.improvements && architecture.improvements.length > 0 && (
             <div>
-              <h3
+              <HeadingTag
                 style={{ color: palette.headingColor }}
                 className="font-bold uppercase tracking-wider text-xs mb-2 mt-0"
               >
                 {headings[2]}
-              </h3>
+              </HeadingTag>
               <ul className="space-y-1.5 pl-4 m-0">
                 {architecture.improvements.map((imp) => (
                   <li key={imp}>{imp}</li>

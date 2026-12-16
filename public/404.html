@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Page not on the desk (404) | Yogeshkumar S</title>
+    <meta
+      name="description"
+      content="That sheet could not be found on The Build Desk. Head back to Yogeshkumar S's portfolio home or browse projects."
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#F4F0E6" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <style>
+      :root {
+        --paper: #f4f0e6;
+        --paper-2: #eae4d4;
+        --ink: #1b1b1f;
+        --lime: #c8f031;
+        --cobalt: #2b4bff;
+        --grid: rgba(43, 75, 255, 0.12);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size: 24px 24px;
+        color: var(--ink);
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        border-bottom: 1px solid var(--ink);
+        background: rgba(244, 240, 230, 0.95);
+        padding: 0 24px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 18px;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .s-dot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: var(--lime);
+        border: 2px solid var(--ink);
+        font-size: 14px;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 20px;
+      }
+      .card {
+        max-width: 460px;
+        width: 100%;
+        background: var(--paper-2);
+        border: 2px solid var(--ink);
+        border-radius: 8px;
+        padding: 36px 28px;
+        box-shadow: 6px 6px 0 var(--ink);
+        text-align: center;
+      }
+      .code {
+        margin: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: rgba(27, 27, 31, 0.78);
+      }
+      h1 {
+        margin: 10px 0 0;
+        font-size: 32px;
+        line-height: 1.15;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 14px 0 0;
+        font-size: 16px;
+        line-height: 1.55;
+        color: rgba(27, 27, 31, 0.84);
+      }
+      .actions {
+        margin-top: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 20px;
+        border-radius: 999px;
+        border: 2px solid var(--ink);
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 3px 3px 0 var(--ink);
+      }
+      .btn-primary {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .btn-secondary {
+        background: var(--paper);
+        color: var(--ink);
+      }
+      .btn:focus-visible {
+        outline: 3px solid var(--cobalt);
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">
+        <span>YOGESHKUMAR</span>
+        <span class="s-dot" aria-hidden="true">S</span>
+      </a>
+      <a href="/#work" class="btn btn-secondary" style="min-height: 40px; padding: 0 14px; font-size: 14px;">
+        Projects
+      </a>
+    </header>
+    <main>
+      <section class="card" aria-labelledby="not-found-heading">
+        <p class="code">404</p>
+        <h1 id="not-found-heading">Page not on the desk</h1>
+        <p>That sheet isn&apos;t here. Head back to the main desk or browse published projects.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/">Back to Build Desk</a>
+          <a class="btn btn-secondary" href="/#work">View projects</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

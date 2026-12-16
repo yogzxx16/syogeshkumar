@@ -1,76 +1,43 @@
 import fs from 'node:fs/promises';
+import http from 'node:http';
 import path from 'node:path';
+import { launchChromium } from './browser.mjs';
+import {
+  DEFAULT_LOCALE,
+  SITE_NAME,
+  buildProjectJsonLd,
+  getProjectSeo,
+} from '../src/content/seo.ts';
+import { getVisibleProjects } from '../src/content/projects.ts';
 
 const DIST_DIR = path.resolve('dist');
 const ASSETS_DIR = path.join(DIST_DIR, 'assets');
-const CANONICAL_URL = 'https://syogeshkumar.vercel.app/';
 
-const PROJECTS = [
-  {
-    slug: 'skillswap',
-    title: 'SkillSwap',
-    description:
-      'Peer-to-peer skill exchange platform built with React, Tailwind CSS, Firebase, Jitsi Meet video rooms, and AI-powered practice quizzes by Yogeshkumar S.',
-  },
-  {
-    slug: 'pulse-link',
-    title: 'Pulse-Link',
-    description:
-      'Emergency blood-donor matching REST API built with Node.js and Express.js featuring availability states and priority matching logic by Yogeshkumar S.',
-  },
-  {
-    slug: 'outreachiq',
-    title: 'OutreachIQ',
-    description:
-      'AI-powered B2B outreach workspace featuring automated lead scoring, pitch-deck generation, and a CRM tracking pipeline built by Yogeshkumar S.',
-  },
-  {
-    slug: 'medreminder',
-    title: 'MedReminder',
-    description:
-      'Voice-guided medication management and daily vitals tracking web app using the Web Speech API and Node.js, designed for accessibility by Yogeshkumar S.',
-  },
-  {
-    slug: 'ciniverse',
-    title: 'Ciniverse',
-    description:
-      'Responsive movie discovery web app built with React, Vite, Tailwind CSS, React Router, and debounced TMDB API search and watchlists by Yogeshkumar S.',
-  },
-  {
-    slug: 'createon-software',
-    title: 'CreateOn Software',
-    description:
-      'Create. Learn. Grow. Brand and studio web platform showcasing custom web applications and digital experiences built with React and Vercel by Yogeshkumar S.',
-  },
-  {
-    slug: 'ecommerce-app',
-    title: 'E-Commerce Web Application',
-    description:
-      'Full-stack e-commerce storefront web application featuring product browsing, shopping cart management, and checkout workflows built by Yogeshkumar S.',
-  },
-  {
-    slug: 'krishimitra-os',
-    title: 'KrishiMitra-OS',
-    description:
-      'Smart Agriculture & Farmer Support Operating System delivering crop advisory, plant diagnostics, and AI-assisted farming tools built by Yogeshkumar S.',
-  },
-  {
-    slug: 'minutos-erp',
-    title: 'Minutos ERP',
-    description:
-      'Modular ERP platform for employee, project, and task management built with React, TypeScript, Node.js, Express, MongoDB, Redis, RBAC, and Socket.io.',
-  },
-];
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.pdf': 'application/pdf',
+  '.vcf': 'text/vcard; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+};
 
 function escapeHtml(str) {
-  return str
+  return String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
 
-async function findFontPreloads() {
+async function findFontPreloads(includeHeroPortrait) {
   const files = await fs.readdir(ASSETS_DIR);
   const targets = files.filter(
     (f) =>
@@ -78,77 +45,197 @@ async function findFontPreloads() {
       (f.startsWith('bricolage-grotesque-latin-wght-normal-') ||
         f.startsWith('inter-latin-wght-normal-')),
   );
-  const fontTags = targets.map(
-    (f) =>
-      `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${f}" />`,
+  const tags = targets.map(
+    (f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${f}" />`,
   );
-  fontTags.push(
-    '<link rel="preload" as="image" href="/images/yogesh.webp" media="(min-width: 1024px)" />',
+  if (includeHeroPortrait) {
+    tags.push(
+      '<link rel="preload" as="image" href="/images/yogesh.webp" media="(min-width: 1024px)" />',
+    );
+  }
+  return tags.join('\n    ');
+}
+
+async function startStaticServer(rootDir) {
+  const server = http.createServer(async (req, res) => {
+    const reqPath = (req.url || '/').split('?')[0];
+    const clean = decodeURIComponent(reqPath);
+    const hasExtension = path.extname(clean) !== '';
+
+    let filePath = path.join(rootDir, clean === '/' ? 'index.html' : clean);
+    try {
+      const stat = await fs.stat(filePath);
+      if (stat.isDirectory()) {
+        filePath = path.join(filePath, 'index.html');
+      }
+    } catch {
+      if (!hasExtension) {
+        filePath = path.join(rootDir, 'index.html');
+      } else {
+        res.statusCode = 404;
+        res.end('Not found');
+        return;
+      }
+    }
+
+    try {
+      const data = await fs.readFile(filePath);
+      const ext = path.extname(filePath).toLowerCase();
+      res.setHeader('Content-Type', MIME_TYPES[ext] || 'application/octet-stream');
+      res.end(data);
+    } catch {
+      res.statusCode = 404;
+      res.end('Not found');
+    }
+  });
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const addr = server.address();
+  const url = `http://127.0.0.1:${addr.port}`;
+  return { server, url };
+}
+
+function replaceProjectHeadTags(baseHtml, project) {
+  const seo = getProjectSeo(project);
+  const jsonLd = JSON.stringify(buildProjectJsonLd(project), null, 2).replace(
+    /<\/script>/gi,
+    '<\\/script>',
   );
-  return fontTags.join('\n    ');
+
+  return baseHtml
+    .replace(/<title>.*?<\/title>/, `<title>${escapeHtml(seo.title)}</title>`)
+    .replace(
+      /<meta\s+name="description"[\s\S]*?content="[^"]*"\s*\/>/,
+      `<meta name="description" content="${escapeHtml(seo.description)}" />`,
+    )
+    .replace(
+      /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
+      `<link rel="canonical" href="${escapeHtml(seo.canonicalUrl)}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:site_name"\s+content="[^"]*"\s*\/>/,
+      `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/>/,
+      `<meta property="og:locale" content="${escapeHtml(DEFAULT_LOCALE)}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+      `<meta property="og:title" content="${escapeHtml(seo.title)}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:description"[\s\S]*?content="[^"]*"\s*\/>/,
+      `<meta property="og:description" content="${escapeHtml(seo.description)}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
+      `<meta property="og:url" content="${escapeHtml(seo.canonicalUrl)}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/,
+      `<meta property="og:image" content="${escapeHtml(seo.ogImageUrl)}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:image:alt"[\s\S]*?content="[^"]*"\s*\/>/,
+      `<meta property="og:image:alt" content="${escapeHtml(seo.ogImageAlt)}" />`,
+    )
+    .replace(
+      /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
+      `<meta name="twitter:title" content="${escapeHtml(seo.title)}" />`,
+    )
+    .replace(
+      /<meta\s+name="twitter:description"[\s\S]*?content="[^"]*"\s*\/>/,
+      `<meta name="twitter:description" content="${escapeHtml(seo.description)}" />`,
+    )
+    .replace(
+      /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/,
+      `<meta name="twitter:image" content="${escapeHtml(seo.ogImageUrl)}" />`,
+    )
+    .replace(
+      /<meta\s+name="twitter:image:alt"[\s\S]*?content="[^"]*"\s*\/>/,
+      `<meta name="twitter:image:alt" content="${escapeHtml(seo.ogImageAlt)}" />`,
+    )
+    .replace(
+      /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+      `<script type="application/ld+json">\n${jsonLd}\n    </script>`,
+    );
 }
 
 async function main() {
-  const baseHtml = await fs.readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
-  const preloadTags = await findFontPreloads();
-  const withPreloads = preloadTags
-    ? baseHtml.replace('</head>', `    ${preloadTags}\n  </head>`)
-    : baseHtml;
+  const rawIndexHtml = await fs.readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
+  const homePreloads = await findFontPreloads(true);
+  const projectPreloads = await findFontPreloads(false);
+  const projects = getVisibleProjects(false);
 
-  // Pre-rendered static Hero shell inside #root so LCP paints before JS finishes
-  const heroPrerender = `<div class="min-h-[100svh] flex flex-col bg-paper text-ink"><main id="main-content" class="flex-1"><section aria-label="Introduction" class="relative cutting-mat cutting-mat-rulers overflow-hidden"><div class="relative z-10 graph-paper min-h-[calc(100svh-64px)] flex flex-col justify-between px-4 sm:px-8 lg:px-12 pt-4 sm:pt-8 pb-0"><div aria-hidden="true" class="absolute inset-0 pointer-events-none dot-matrix-static opacity-80"></div><div class="relative z-10 max-w-7xl w-full mx-auto my-auto py-2 sm:py-6"><h1 class="hero-name text-ink m-0 flex flex-col sm:flex-row sm:items-baseline sm:flex-wrap gap-y-1 sm:gap-x-4"><span>YOGESHKUMAR</span><span class="inline-flex items-center gap-2"><span class="inline-flex items-center justify-center w-[1.05em] h-[1.05em] rounded-full bg-lime border-[3px] sm:border-4 border-ink shadow-[4px_4px_0_var(--ink)] text-ink leading-none">S</span></span></h1><p class="mt-3 sm:mt-5 font-accent italic text-[1.45rem] sm:text-3xl lg:text-4xl text-ink leading-snug max-w-2xl">Software Developer · B.Tech IT student</p><p class="mt-1.5 text-sm sm:text-base text-ink/80 font-medium">B.Tech Information Technology · SRM Institute of Science and Technology, Ramapuram (2025–2029)</p></div></div></section></main></div>`;
+  const { server, url: baseUrl } = await startStaticServer(DIST_DIR);
+  const browser = await launchChromium();
 
-  const homeHtml = withPreloads.replace(
-    '<div id="root"></div>',
-    `<div id="root">${heroPrerender}</div>`,
-  );
-  await fs.writeFile(path.join(DIST_DIR, 'index.html'), homeHtml, 'utf8');
+  try {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      deviceScaleFactor: 1,
+    });
+    const page = await context.newPage();
 
-  for (const project of PROJECTS) {
-    const pageTitle = `${project.title} — Yogeshkumar S`;
-    const pageUrl = `${CANONICAL_URL}work/${project.slug}`;
-    const desc = escapeHtml(project.description);
+    // 1. Snapshot Home /
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#work a[data-slug]');
+    await page.waitForSelector('#about');
+    await page.waitForSelector('#skills');
+    await page.waitForSelector('#experience');
+    await page.waitForSelector('#contact');
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(250);
 
-    let html = withPreloads
-      .replace(/<title>.*?<\/title>/, `<title>${escapeHtml(pageTitle)}</title>`)
-      .replace(
-        /<meta\s+name="description"[\s\S]*?content="[^"]*"\s*\/>/,
-        `<meta name="description" content="${desc}" />`,
-      )
-      .replace(
-        /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
-        `<link rel="canonical" href="${pageUrl}" />`,
-      )
-      .replace(
-        /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
-        `<meta property="og:title" content="${escapeHtml(pageTitle)}" />`,
-      )
-      .replace(
-        /<meta\s+property="og:description"[\s\S]*?content="[^"]*"\s*\/>/,
-        `<meta property="og:description" content="${desc}" />`,
-      )
-      .replace(
-        /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
-        `<meta property="og:url" content="${pageUrl}" />`,
-      )
-      .replace(
-        /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
-        `<meta name="twitter:title" content="${escapeHtml(pageTitle)}" />`,
-      )
-      .replace(
-        /<meta\s+name="twitter:description"[\s\S]*?content="[^"]*"\s*\/>/,
-        `<meta name="twitter:description" content="${desc}" />`,
+    const homeRootHtml = await page.evaluate(() => {
+      const root = document.getElementById('root');
+      return root ? root.innerHTML : '';
+    });
+
+    const homeWithPreloads = homePreloads
+      ? rawIndexHtml.replace('</head>', `    ${homePreloads}\n  </head>`)
+      : rawIndexHtml;
+    const finalHomeHtml = homeWithPreloads.replace(
+      '<div id="root"></div>',
+      `<div id="root">${homeRootHtml}</div>`,
+    );
+    await fs.writeFile(path.join(DIST_DIR, 'index.html'), finalHomeHtml, 'utf8');
+
+    // 2. Snapshot every published /work/:slug page
+    const projectBase = projectPreloads
+      ? rawIndexHtml.replace('</head>', `    ${projectPreloads}\n  </head>`)
+      : rawIndexHtml;
+
+    for (const project of projects) {
+      await page.goto(`${baseUrl}/work/${project.slug}`, { waitUntil: 'networkidle' });
+      await page.waitForSelector('article h1');
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(150);
+
+      const projectRootHtml = await page.evaluate(() => {
+        const root = document.getElementById('root');
+        return root ? root.innerHTML : '';
+      });
+
+      const withMeta = replaceProjectHeadTags(projectBase, project);
+      const finalProjectHtml = withMeta.replace(
+        '<div id="root"></div>',
+        `<div id="root">${projectRootHtml}</div>`,
       );
 
-    const projectPrerender = `<div class="min-h-[100svh] flex flex-col bg-paper text-ink"><main id="main-content" class="flex-1"><div class="graph-paper min-h-[100svh] px-4 sm:px-8 lg:px-12 py-8 sm:py-12"><div class="max-w-5xl mx-auto"><h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-ink m-0">${escapeHtml(project.title)}</h1><p class="mt-2 text-base sm:text-lg text-ink/85 m-0">${desc}</p></div></div></main></div>`;
-    html = html.replace('<div id="root"></div>', `<div id="root">${projectPrerender}</div>`);
+      const outDir = path.join(DIST_DIR, 'work', project.slug);
+      await fs.mkdir(outDir, { recursive: true });
+      await fs.writeFile(path.join(outDir, 'index.html'), finalProjectHtml, 'utf8');
+    }
 
-    const outDir = path.join(DIST_DIR, 'work', project.slug);
-    await fs.mkdir(outDir, { recursive: true });
-    await fs.writeFile(path.join(outDir, 'index.html'), html, 'utf8');
+    await context.close();
+  } finally {
+    await browser.close();
+    server.close();
   }
 
-  console.log(`Pre-rendered / (with font preloads) and ${PROJECTS.length} /work/:slug routes`);
+  console.log(`Pre-rendered full DOM for / and ${projects.length} /work/:slug routes`);
 
   // Verify no Resend API key or secret leaked into dist/
   async function scanDir(dir) {

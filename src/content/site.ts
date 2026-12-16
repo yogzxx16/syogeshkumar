@@ -1,5 +1,7 @@
-export const CANONICAL_URL = 'https://syogeshkumar.vercel.app/';
-export const QR_TARGET_URL = 'https://linktr.ee/yogzxx16';
+import { ALUMNI_ORG, PORTRAIT_PATH, SITE_NAME, SITE_URL, SOCIAL_PROFILES } from './seo';
+
+export const CANONICAL_URL = `${SITE_URL}/`;
+export const QR_TARGET_URL = SOCIAL_PROFILES.linktree;
 
 export interface NavItem {
   id: 'work' | 'about' | 'skills' | 'experience' | 'contact';
@@ -8,7 +10,7 @@ export interface NavItem {
 }
 
 export const SITE = {
-  name: 'YOGESHKUMAR S',
+  name: SITE_NAME.toUpperCase(),
   firstName: 'YOGESHKUMAR',
   initial: 'S',
   initials: 'YS',
@@ -19,17 +21,17 @@ export const SITE = {
   location: 'Chennai, Tamil Nadu, India',
   education: {
     degree: 'B.Tech Information Technology',
-    institution: 'SRM Institute of Science and Technology, Ramapuram',
+    institution: ALUMNI_ORG,
     cohort: '2025–2029',
   },
   links: {
-    github: 'https://github.com/yogzxx16',
-    linkedin: 'https://linkedin.com/in/yogeshkumar-s-tech',
+    github: SOCIAL_PROFILES.github,
+    linkedin: SOCIAL_PROFILES.linkedin,
     portfolio: CANONICAL_URL,
     qrTarget: QR_TARGET_URL,
   },
   email: (import.meta.env.VITE_CONTACT_EMAIL as string | undefined)?.trim() || undefined,
-  photoPath: '/images/yogesh.webp',
+  photoPath: PORTRAIT_PATH,
   cutoutPhotoPath: '/images/yogesh-cutout.webp',
   resumePath: '/Yogeshkumar_S_Resume.pdf',
   nav: [

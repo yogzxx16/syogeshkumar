@@ -1,29 +1,43 @@
 import { useEffect, useState } from 'react';
 import { SITE } from '@/content/site';
 
+let cachedCheck: Promise<boolean> | null = null;
+
+function checkResumeOnce(): Promise<boolean> {
+  if (!cachedCheck) {
+    cachedCheck = fetch(SITE.resumePath, { method: 'HEAD' })
+      .then((res) => {
+        const ct = res.headers.get('content-type') || '';
+        return res.ok && ct.toLowerCase().includes('pdf');
+      })
+      .catch(() => false);
+  }
+  return cachedCheck;
+}
+
 /**
- * Checks whether the resume PDF actually exists in /public.
- * If missing (or SPA fallback returns text/html), keeps the button hidden.
+ * Reports whether the resume PDF exists in /public (resolved at build time for
+ * production builds, and checked live during dev).
  */
 export function useResumeAvailable(): boolean {
-  const [available, setAvailable] = useState(false);
+  const buildExists = typeof __RESUME_EXISTS__ !== 'undefined' ? __RESUME_EXISTS__ : false;
+  const [available, setAvailable] = useState(buildExists);
 
   useEffect(() => {
+    if (!import.meta.env.DEV) {
+      setAvailable(buildExists);
+      return;
+    }
+
     let active = true;
-    fetch(SITE.resumePath, { method: 'HEAD' })
-      .then((res) => {
-        if (!active) return;
-        const ct = res.headers.get('content-type') || '';
-        setAvailable(res.ok && ct.toLowerCase().includes('pdf'));
-      })
-      .catch(() => {
-        if (active) setAvailable(false);
-      });
+    checkResumeOnce().then((ok) => {
+      if (active) setAvailable(ok);
+    });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [buildExists]);
 
   return available;
 }

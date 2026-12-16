@@ -66,13 +66,12 @@ export function Footer() {
             <a
               href={SITE.resumePath}
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               download="Yogeshkumar_S_Resume.pdf"
-              aria-label="Resume (PDF)"
-              title="Resume (PDF)"
-              className={FOOTER_ICON_BTN}
+              className="inline-flex items-center gap-1.5 min-h-[48px] px-3 py-1.5 rounded-[var(--radius-paper)] border-2 border-ink bg-paper text-ink shadow-[2px_2px_0_var(--ink)] text-xs font-semibold no-underline transition-transform transition-colors duration-150 hover:-translate-y-[1px] hover:bg-lime focus-visible:outline-3 focus-visible:outline-cobalt focus-visible:outline-offset-2"
             >
-              <ResumeDocIcon className="w-[18px] h-[18px]" />
+              <ResumeDocIcon className="w-[16px] h-[16px] shrink-0" />
+              <span>Download resume (PDF)</span>
             </a>
           )}
 

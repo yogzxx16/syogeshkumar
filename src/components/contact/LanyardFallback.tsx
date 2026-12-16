@@ -128,7 +128,7 @@ export function LanyardFallback() {
             <a
               href={SITE.resumePath}
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               download="Yogeshkumar_S_Resume.pdf"
               className="min-h-[48px] flex items-center justify-center gap-1.5 rounded-[var(--radius-paper)] border border-ink bg-paper-2 text-xs font-bold text-ink no-underline hover:bg-lime"
             >

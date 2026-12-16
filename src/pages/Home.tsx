@@ -1,106 +1,14 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { PageShell } from '@/components/layout/PageShell';
 import { HeroSheet } from '@/components/hero/HeroSheet';
+import { Desk } from '@/components/desk/Desk';
+import { Notebook } from '@/components/about/Notebook';
+import { Pegboard } from '@/components/skills/Pegboard';
+import { StampStrip } from '@/components/experience/StampStrip';
+import { ContactSection } from '@/components/contact/ContactSection';
 import type { Project } from '@/content/projects';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-
-const Desk = lazy(() =>
-  import('@/components/desk/Desk').then((m) => ({ default: m.Desk })),
-);
-const Notebook = lazy(() =>
-  import('@/components/about/Notebook').then((m) => ({ default: m.Notebook })),
-);
-const Pegboard = lazy(() =>
-  import('@/components/skills/Pegboard').then((m) => ({ default: m.Pegboard })),
-);
-const StampStrip = lazy(() =>
-  import('@/components/experience/StampStrip').then((m) => ({ default: m.StampStrip })),
-);
-const ContactSection = lazy(() =>
-  import('@/components/contact/ContactSection').then((m) => ({ default: m.ContactSection })),
-);
-
-interface DeferredSectionProps {
-  id: string;
-  minHeight: string;
-  className: string;
-  idleMs?: number;
-  children: React.ReactNode;
-}
-
-function DeferredSection({
-  id,
-  minHeight,
-  className,
-  idleMs = 4800,
-  children,
-}: DeferredSectionProps) {
-  const hostRef = useRef<HTMLElement | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    const el = hostRef.current;
-    if (!el) return;
-
-    let done = false;
-    const mount = () => {
-      if (!done) {
-        done = true;
-        setMounted(true);
-      }
-    };
-
-    if (window.location.hash === `#${id}`) {
-      mount();
-      return;
-    }
-
-    const onHash = () => {
-      if (window.location.hash === `#${id}`) mount();
-    };
-    window.addEventListener('hashchange', onHash);
-
-    const obs =
-      typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(
-            (entries) => {
-              if (entries[0]?.isIntersecting) {
-                mount();
-                obs?.disconnect();
-              }
-            },
-            { rootMargin: '200px 0px' },
-          )
-        : null;
-
-    obs?.observe(el);
-
-    return () => {
-      window.removeEventListener('hashchange', onHash);
-      obs?.disconnect();
-    };
-  }, [id, idleMs]);
-
-  if (!mounted) {
-    return (
-      <section
-        ref={hostRef}
-        id={id}
-        style={{ minHeight }}
-        className={`below-fold-section ${className}`}
-      />
-    );
-  }
-
-  return (
-    <div className="below-fold-section">
-      <Suspense fallback={<section id={id} style={{ minHeight }} className={className} />}>
-        {children}
-      </Suspense>
-    </div>
-  );
-}
 
 export function Home() {
   const navigate = useNavigate();
@@ -132,25 +40,25 @@ export function Home() {
     <PageShell>
       <HeroSheet />
 
-      <DeferredSection id="work" minHeight="65svh" className="cutting-mat" idleMs={4200}>
+      <div className="below-fold-section">
         <Desk onOpenProject={handleOpenProject} />
-      </DeferredSection>
+      </div>
 
-      <DeferredSection id="about" minHeight="420px" className="graph-paper" idleMs={4900}>
+      <div className="below-fold-section">
         <Notebook />
-      </DeferredSection>
+      </div>
 
-      <DeferredSection id="skills" minHeight="420px" className="bg-paper-2" idleMs={5600}>
+      <div className="below-fold-section">
         <Pegboard />
-      </DeferredSection>
+      </div>
 
-      <DeferredSection id="experience" minHeight="320px" className="graph-paper" idleMs={6300}>
+      <div className="below-fold-section">
         <StampStrip />
-      </DeferredSection>
+      </div>
 
-      <DeferredSection id="contact" minHeight="460px" className="bg-paper-2" idleMs={7000}>
+      <div className="below-fold-section">
         <ContactSection />
-      </DeferredSection>
+      </div>
     </PageShell>
   );
 }

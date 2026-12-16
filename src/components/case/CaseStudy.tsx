@@ -114,7 +114,7 @@ export function CaseStudy({
   return (
     <article className="space-y-8">
       {/* Top bar inside case study */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         {isOverlay && onClose ? (
           <button
             type="button"
@@ -124,12 +124,33 @@ export function CaseStudy({
             ← Back to desk
           </button>
         ) : (
-          <Link
-            to="/#work"
-            className="inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-paper border-2 border-ink text-sm font-semibold text-ink no-underline shadow-[3px_3px_0_var(--ink)]"
-          >
-            ← Back to desk
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              to="/#work"
+              className="inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-paper border-2 border-ink text-sm font-semibold text-ink no-underline shadow-[3px_3px_0_var(--ink)]"
+            >
+              ← Back to desk
+            </Link>
+            <nav aria-label="Breadcrumb">
+              <ol className="flex flex-wrap items-center gap-1.5 list-none p-0 m-0 font-mono text-xs text-ink/80">
+                <li>
+                  <Link to="/" className="text-ink/80 hover:text-cobalt no-underline hover:underline">
+                    Home
+                  </Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li>
+                  <Link to="/#work" className="text-ink/80 hover:text-cobalt no-underline hover:underline">
+                    Work
+                  </Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li aria-current="page" className="font-bold text-ink">
+                  {project.title}
+                </li>
+              </ol>
+            </nav>
+          </div>
         )}
 
         <span className="font-mono text-xs uppercase tracking-wider text-ink/70">
@@ -139,7 +160,11 @@ export function CaseStudy({
 
       {/* 1. Cover + optional Blueprint Peel */}
       {project.architecture ? (
-        <BlueprintPeel architecture={project.architecture} peel={project.peel}>
+        <BlueprintPeel
+          architecture={project.architecture}
+          peel={project.peel}
+          headingLevel={isOverlay ? 'h3' : 'h2'}
+        >
           {coverContent}
         </BlueprintPeel>
       ) : (

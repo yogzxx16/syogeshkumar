@@ -171,7 +171,7 @@ export function HeroSheet() {
 
               <div className="relative">
                 <h1 className="hero-name text-ink m-0 flex flex-col sm:flex-row sm:items-center lg:flex-nowrap gap-y-1 sm:gap-x-3 sm:pr-[104px] lg:pr-0">
-                  <span className="select-text whitespace-nowrap">{SITE.firstName}</span>
+                  <span className="select-text whitespace-nowrap">{SITE.firstName}</span>{' '}
                   <span className="inline-flex items-center">
                     <span
                       className="inline-flex items-center justify-center w-[1.05em] h-[1.05em] rounded-full bg-lime border-[3px] sm:border-4 border-ink shadow-[4px_4px_0_var(--ink)] text-ink leading-none select-text"

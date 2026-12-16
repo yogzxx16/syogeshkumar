@@ -16,27 +16,44 @@ export function StampStrip() {
     let cancelled = false;
     let ctx: { revert: () => void } | null = null;
 
-    import('@/lib/gsap').then(({ gsap }) => {
-      if (cancelled) return;
-      ctx = gsap.context(() => {
-        gsap.from('.exp-stub', {
-          scale: 1.1,
-          rotation: -2,
-          duration: 0.35,
-          stagger: 0.06,
-          ease: 'back.out(1.4)',
-          clearProps: 'transform',
-          scrollTrigger: {
-            trigger: container,
-            start: 'top 85%',
-            once: true,
-          },
-        });
-      }, stripRef);
-    });
+    const runAnim = () => {
+      import('@/lib/gsap').then(({ gsap }) => {
+        if (cancelled) return;
+        ctx = gsap.context(() => {
+          gsap.from('.exp-stub', {
+            scale: 1.1,
+            rotation: -2,
+            duration: 0.35,
+            stagger: 0.06,
+            ease: 'back.out(1.4)',
+            clearProps: 'transform',
+          });
+        }, stripRef);
+      });
+    };
+
+    if (typeof IntersectionObserver === 'undefined') {
+      runAnim();
+      return () => {
+        cancelled = true;
+        ctx?.revert();
+      };
+    }
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          obs.disconnect();
+          runAnim();
+        }
+      },
+      { rootMargin: '80px 0px', threshold: 0.05 },
+    );
+    obs.observe(container);
 
     return () => {
       cancelled = true;
+      obs.disconnect();
       ctx?.revert();
     };
   }, [reducedMotion]);

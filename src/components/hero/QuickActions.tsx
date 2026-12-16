@@ -46,7 +46,7 @@ export function QuickActions({ onOpenDesk }: QuickActionsProps) {
           <a
             href={SITE.resumePath}
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             download="Yogeshkumar_S_Resume.pdf"
             aria-label="Resume (PDF)"
             title="Resume (PDF)"
